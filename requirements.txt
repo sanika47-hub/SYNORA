@@ -1,0 +1,1 @@
+# SYNORA uses only Python standard library.

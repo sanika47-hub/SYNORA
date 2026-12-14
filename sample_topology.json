@@ -1,0 +1,157 @@
+{
+    "nodes": [
+        {
+            "id": "G",
+            "name": "WAN gateway",
+            "type": "Router",
+            "ip": "10.0.0.1",
+            "x": 500,
+            "y": 65
+        },
+        {
+            "id": "R1",
+            "name": "Core router A",
+            "type": "Router",
+            "ip": "10.0.0.2",
+            "x": 265,
+            "y": 180
+        },
+        {
+            "id": "R2",
+            "name": "Core router B",
+            "type": "Router",
+            "ip": "10.0.0.3",
+            "x": 735,
+            "y": 180
+        },
+        {
+            "id": "S1",
+            "name": "Admin switch",
+            "type": "Switch",
+            "ip": "10.0.10.2",
+            "x": 140,
+            "y": 315
+        },
+        {
+            "id": "S2",
+            "name": "Research switch",
+            "type": "Switch",
+            "ip": "10.0.20.2",
+            "x": 500,
+            "y": 315
+        },
+        {
+            "id": "S3",
+            "name": "Data centre switch",
+            "type": "Switch",
+            "ip": "10.0.30.2",
+            "x": 860,
+            "y": 315
+        },
+        {
+            "id": "PC",
+            "name": "Research client",
+            "type": "Host",
+            "ip": "10.0.20.10",
+            "x": 400,
+            "y": 470
+        },
+        {
+            "id": "DB",
+            "name": "Application server",
+            "type": "Server",
+            "ip": "10.0.30.10",
+            "x": 800,
+            "y": 470
+        }
+    ],
+    "links": [
+        {
+            "id": "L1",
+            "a": "G",
+            "b": "R1",
+            "cost": 3,
+            "capacity": 1000
+        },
+        {
+            "id": "L2",
+            "a": "G",
+            "b": "R2",
+            "cost": 4,
+            "capacity": 1000
+        },
+        {
+            "id": "L3",
+            "a": "R1",
+            "b": "R2",
+            "cost": 2,
+            "capacity": 500
+        },
+        {
+            "id": "L4",
+            "a": "R1",
+            "b": "S1",
+            "cost": 2,
+            "capacity": 100
+        },
+        {
+            "id": "L5",
+            "a": "R1",
+            "b": "S2",
+            "cost": 2,
+            "capacity": 100
+        },
+        {
+            "id": "L6",
+            "a": "R2",
+            "b": "S2",
+            "cost": 5,
+            "capacity": 100
+        },
+        {
+            "id": "L7",
+            "a": "R2",
+            "b": "S3",
+            "cost": 2,
+            "capacity": 200
+        },
+        {
+            "id": "L8",
+            "a": "S2",
+            "b": "S3",
+            "cost": 3,
+            "capacity": 100
+        },
+        {
+            "id": "L9",
+            "a": "S2",
+            "b": "PC",
+            "cost": 1,
+            "capacity": 100
+        },
+        {
+            "id": "L10",
+            "a": "S3",
+            "b": "DB",
+            "cost": 1,
+            "capacity": 200
+        }
+    ],
+    "demands": [
+        {
+            "source": "PC",
+            "target": "DB",
+            "mbps": 80
+        },
+        {
+            "source": "PC",
+            "target": "G",
+            "mbps": 45
+        },
+        {
+            "source": "S1",
+            "target": "DB",
+            "mbps": 50
+        }
+    ]
+}

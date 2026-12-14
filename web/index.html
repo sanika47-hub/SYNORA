@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>SYNORA • Network Intelligence</title>
+        <link rel="icon" href="/favicon.svg">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header>
+            <div class="brand">
+                <div class="logo">S</div>
+                <div>
+                    <strong>SYNORA</strong>
+                    <small>INTELLIGENCE ACROSS CONNECTIONS</small>
+                </div>
+            </div>
+            <span class="status">● LOCAL NETWORK LAB / 1.0</span>
+        </header>
+        <div class="shell">
+            <nav class="nav">
+                <p class="eyebrow">Network operations</p>
+                <button class="active" data-view="lab">01 / Topology & resilience</button>
+                <button data-view="traffic">02 / Traffic engineering</button>
+                <button data-view="ipam">03 / Subnet planner</button>
+                <button data-view="audit">04 / Configuration audit</button>
+                <button data-view="diagnostics">05 / Live diagnostics</button>
+                <button data-view="controller">06 / Packet Tracer bridge</button>
+                <button data-view="help">07 / Lab guide</button>
+            </nav>
+            <main class="main">
+                <section id="lab">
+                    <div class="hero">
+                        <div class="eyebrow">Interactive network digital model</div>
+                        <h1>Design for failure.<br>Engineer resilience.</h1>
+                        <p class="muted">Build an undirected weighted topology, calculate routes and simulate node or link outages. The model is independent of the live routing tables in Packet Tracer.</p>
+                    </div>
+                    <div class="grid">
+                        <article class="panel">
+                            <small>Devices online (simulated)</small>
+                            <div id="nodeCount" class="metric"></div>
+                        </article>
+                        <article class="panel">
+                            <small>Links online (simulated)</small>
+                            <div id="linkCount" class="metric"></div>
+                        </article>
+                        <article class="panel">
+                            <small>Lost reachable pairs</small>
+                            <div id="loss" class="metric"></div>
+                        </article>
+                    </div>
+                    <div class="panel">
+                        <div class="row">
+                            <h2>Topology workspace</h2>
+                            <button id="restore">Restore failures</button>
+                            <button id="demo">Load demo</button>
+                            <button id="export">Export topology JSON</button>
+                            <button id="report">Export analysis JSON</button>
+                            <button id="clear">Empty topology</button>
+                        </div>
+                        <div class="row">
+                            <label class="field">Import topology JSON<input id="import" type="file" accept=".json"></label>
+                        </div>
+                        <p class="muted">Click a node or link to toggle simulated failure. Blue lines = primary route; purple dashed lines = alternative route; red = failed. Use the controls below for keyboard access.</p>
+                        <svg id="graph" class="graph" viewBox="0 0 1000 535" role="img" aria-label="Editable network topology"></svg>
+                        <div id="graphStatus" class="note" aria-live="polite"></div>
+                        <div class="row">
+                            <label class="field">Source<select id="source"></select></label>
+                            <label class="field">Destination<select id="target"></select></label>
+                        </div>
+                        <div class="grid">
+                            <article class="panel">
+                                <h3>Primary path · Dijkstra</h3>
+                                <div id="primary"></div>
+                            </article>
+                            <article class="panel">
+                                <h3>Next distinct path</h3>
+                                <div id="alternate"></div>
+                            </article>
+                            <article class="panel">
+                                <h3>Alternative avoiding every primary link</h3>
+                                <div id="disjoint"></div>
+                            </article>
+                        </div>
+                        <div class="grid">
+                            <article class="panel">
+                                <h3>Critical devices</h3>
+                                <p class="muted">Articulation points in the surviving topology.</p>
+                                <div id="critical"></div>
+                            </article>
+                            <article class="panel">
+                                <h3>Critical links</h3>
+                                <p class="muted">Bridges whose removal increases component count.</p>
+                                <div id="bridges"></div>
+                            </article>
+                        </div>
+                        <p id="groups" class="muted"></p>
+                    </div>
+                    <div class="grid">
+                        <article class="panel">
+                            <h2>Device editor</h2>
+                            <div class="row">
+                                <label class="field">Device ID<input id="deviceId" maxlength="80" placeholder="R3"></label>
+                                <label class="field">Display name<input id="deviceName" maxlength="80"></label>
+                            </div>
+                            <div class="row">
+                                <label class="field">Type<select id="deviceType"><option>Router</option><option>Switch</option><option>Host</option><option>Server</option><option>Firewall</option><option>Device</option></select></label>
+                                <label class="field">Management IP (label)<input id="deviceIP" placeholder="10.0.0.4"></label>
+                            </div>
+                            <div class="row">
+                                <button id="addDevice" class="primary">Add device</button>
+                                <button id="updateDevice">Update selected</button>
+                            </div>
+                            <label class="field">Existing device<select id="editDevice"></select></label>
+                            <div class="row">
+                                <button id="toggleDevice">Toggle failure</button>
+                                <button id="removeDevice" class="danger">Remove device</button>
+                            </div>
+                        </article>
+                        <article class="panel">
+                            <h2>Link editor</h2>
+                            <div class="row">
+                                <label class="field">Endpoint A<select id="edgeA"></select></label>
+                                <label class="field">Endpoint B<select id="edgeB"></select></label>
+                            </div>
+                            <div class="row">
+                                <label class="field">Routing cost<input id="edgeCost" type="number" min="1" value="2"></label>
+                                <label class="field">Capacity (Mbps)<input id="edgeCap" type="number" min="1" value="100"></label>
+                            </div>
+                            <div class="row">
+                                <button id="addEdge" class="primary">Add link</button>
+                                <button id="updateEdge">Update selected cost/capacity</button>
+                            </div>
+                            <label class="field">Existing link<select id="editEdge"></select></label>
+                            <div class="row">
+                                <button id="toggleEdge">Toggle failure</button>
+                                <button id="removeEdge" class="danger">Remove link</button>
+                            </div>
+                        </article>
+                    </div>
+                    <p class="error" id="editError" aria-live="polite"></p>
+                </section>
+                <section id="traffic" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">Capacity and demand analysis</div>
+                        <h1>Find the bottleneck.</h1>
+                        <p class="muted">Deterministic demand routing along each lowest-cost path. Bidirectional flows share the configured link capacity in this simplified model; results are not measured throughput or packet loss.</p>
+                    </div>
+                    <div class="panel">
+                        <div class="row">
+                            <label class="field">From<select id="flowFrom"></select></label>
+                            <label class="field">To<select id="flowTo"></select></label>
+                            <label class="field">Demand (Mbps)<input id="flowRate" type="number" min="1" value="50"></label>
+                            <button id="addFlow" class="primary">Add flow</button>
+                        </div>
+                        <div id="flowError" class="error"></div>
+                        <div id="flowList"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Link utilization</h2>
+                        <div id="trafficList"></div>
+                        <div id="trafficAdvice" class="note"></div>
+                    </div>
+                </section>
+                <section id="ipam" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">IPv4 address management</div>
+                        <h1>Address space, structured.</h1>
+                        <p class="muted">Equal-size subnet allocation, network addresses, masks, usable hosts and overlap detection.</p>
+                    </div>
+                    <div class="panel">
+                        <div class="row">
+                            <label class="field">Parent CIDR<input id="cidr" value="192.168.1.0/24"></label>
+                            <label class="field">Minimum number of equal subnets<input id="subCount" type="number" min="1" max="256" value="8"></label>
+                        </div>
+                        <button id="subRun" class="primary">Calculate subnet plan</button>
+                        <div id="subResult" class="result scroll"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Overlapping networks</h2>
+                        <textarea id="overlapInput">192.168.1.0/24
+192.168.1.64/26
+10.0.0.0/24</textarea>
+                        <button id="overlapRun">Check overlaps</button>
+                        <div id="overlapResult" class="result"></div>
+                    </div>
+                </section>
+                <section id="audit" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">Configuration assurance</div>
+                        <h1>Review before deployment.</h1>
+                        <p class="muted">Paste a redacted Cisco IOS configuration excerpt. Checks recognize a small set of management and ACL risks. This is not a full IOS parser or policy verifier.</p>
+                    </div>
+                    <div class="panel">
+                        <textarea id="config" placeholder="Paste redacted configuration"></textarea>
+                        <div class="row">
+                            <button id="auditRun" class="primary">Analyze configuration</button>
+                            <button id="configDemo">Load example</button>
+                            <button id="clearConfig">Clear</button>
+                        </div>
+                        <div id="auditResult" class="result"></div>
+                    </div>
+                </section>
+                <section id="diagnostics" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">Connected / real OS measurements</div>
+                        <h1>Observe the actual network.</h1>
+                        <p class="muted">Run a four-packet ICMP test to an authorized private IPv4 address or resolve a hostname using your operating system. Unlike simulation, these operations make real network requests. No scanning or automatic monitoring.</p>
+                    </div>
+                    <div class="panel">
+                        <label class="check"><input type="checkbox" id="authorized"> I am authorized to test this target / issue this DNS query.</label>
+                        <div class="row">
+                            <label class="field">Private IPv4 address<input id="pingIP" value="127.0.0.1"></label>
+                            <button id="pingRun" class="primary">Run ping</button>
+                        </div>
+                        <pre id="pingResult">No test run.</pre>
+                        <div class="row">
+                            <label class="field">DNS hostname<input id="dnsHost" value="localhost"></label>
+                            <button id="dnsRun">Resolve hostname</button>
+                        </div>
+                        <pre id="dnsResult">No query run.</pre>
+                    </div>
+                </section>
+                <section id="controller" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">Cisco Packet Tracer / Northbound REST</div>
+                        <h1>Connect the simulated network.</h1>
+                        <p class="muted">Fetch a read-only inventory and physical topology from a local Packet Tracer Network Controller. No router configuration is changed. Link costs and capacities imported into the model are assumptions unless you enter measured/configured values.</p>
+                    </div>
+                    <div class="panel">
+                        <h2>Controller connection</h2>
+                        <p>In Packet Tracer, open the Network Controller sample or your own topology, discover devices, enable external REST access in Preferences, and enable Real World Access on the controller. Use the configured port (usually 58000).</p>
+                        <div class="row">
+                            <label class="field">Loopback HTTP port<input id="ptPort" type="number" value="58000" min="1024" max="65535"></label>
+                            <label class="field">Controller username<input id="ptUser" autocomplete="off"></label>
+                            <label class="field">Controller password<input id="ptPass" type="password" autocomplete="new-password"></label>
+                        </div>
+                        <label class="check"><input id="ptConsent" type="checkbox"> Connect to my own local Packet Tracer lab. Credentials are sent only to the local controller.</label>
+                        <div class="row">
+                            <button id="ptConnect" class="primary">Fetch inventory & topology</button>
+                            <button id="ptImport" disabled>Import recognized topology</button>
+                            <button id="ptExport" disabled>Save controller snapshot</button>
+                        </div>
+                        <div id="ptStatus" class="note">Not connected.</div>
+                        <pre id="ptRaw">Controller response will appear here.</pre>
+                    </div>
+                    <div class="panel">
+                        <p>Supported endpoint and setup documentation: <a href="https://tutorials.ptnetacad.net/help/default/config_NetworkControllers.htm" target="_blank" rel="noopener noreferrer">Network Controller help ↗</a> · <a href="https://tutorials.ptnetacad.net/help/default/NetconRestAPI/index.html" target="_blank" rel="noopener noreferrer">REST API reference ↗</a>.</p>
+                        <p class="muted">Adapter recognizes common node/link field layouts. If your version returns different fields, the raw snapshot remains available and you can create a topology manually. Real-world access is local only.</p>
+                    </div>
+                </section>
+                <section id="help" hidden>
+                    <div class="hero">
+                        <div class="eyebrow">SYNORA engineering guide</div>
+                        <h1>Model. Break. Recover.</h1>
+                    </div>
+                    <div class="panel">
+                        <h2>Demonstration sequence</h2>
+                        <ol>
+                            <li>Load the campus demo and inspect the PC → server route.</li>
+                            <li>Toggle the Research → Data centre link and see the route change.</li>
+                            <li>Disconnect the server's only adjacent switch to see loss of connectivity.</li>
+                            <li>Restore all failures and inspect critical devices and bridges.</li>
+                            <li>Add a new link from the server to another switch and compare resilience.</li>
+                            <li>Open traffic engineering and inspect overloads; adjust link capacity or routing cost.</li>
+                            <li>Build an equivalent topology in Packet Tracer; test actual connectivity with appropriate VLANs and routing configuration. Import controller data if supported.</li>
+                        </ol>
+                        <p class="muted">SYNORA uses graph algorithms, not a full protocol simulator. It does not emulate OSPF convergence, spanning tree, VLAN forwarding, ACL enforcement, TCP congestion control or physical hardware. Packet Tracer is a separate installation. The graph persists in this browser; failure toggles reset on refresh.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <footer>SYNORA / DESIGN • SIMULATION • CONNECTED DIAGNOSTICS / LOCAL LAB</footer>
+        <script type="module" src="/app.js"></script>
+    </body>
+</html>
